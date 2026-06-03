@@ -21,21 +21,34 @@ public class DaoReserva {
         this.connection = connection;
     }
     
-    public Reserva consultar(int codReserva, Hotel h) {
+    public boolean exist(int codReserva) {
         try {
-            PreparedStatement ps =
-                    connection.prepareStatement(
-                            "SELECT * FROM tblReserva WHERE Codigo_Res = ? AND Codigo_Hot = ?;");
+            PreparedStatement ps;
+            ps = connection.prepareStatement("SELECT * FROM tblReserva WHERE Codigo_Res = ?;");
             ps.setInt(1, codReserva);
-            ps.setInt(2, h.getCodigo());
+            ResultSet rs = ps.executeQuery();
+            return rs.next();
+        } catch (SQLException e) {
+            System.err.println(e.toString());
+        }
+        return false;
+    }
+    
+    public Reserva consultar(int codReserva, Hotel hotel) {
+        try {
+            assert(hotel != null);
+            PreparedStatement ps;
+            ps = connection.prepareStatement(
+                    "SELECT * FROM tblReserva WHERE Codigo_Res = ? AND Codigo_Hot = ?;");
+            ps.setInt(1, codReserva);
+            ps.setInt(2, hotel.getCodigo());
             ResultSet rs = ps.executeQuery();
             if(rs.next() == true) {
                 Reserva r = new Reserva(
                         codReserva, 
                         rs.getString("NomeHosp_Res"),
                         DmdUtils.parseData(rs.getString("DataEntrada_Res")));
-
-                r.setHotel(h);
+                r.setHotel(hotel);
 
                 String dataSaida = rs.getString("DataSaida_Res");
                 if(dataSaida.compareTo("") != 0) {
@@ -44,11 +57,11 @@ public class DaoReserva {
                 return (r);
             }
         } catch (ParseException | SQLException e) {
-
+            System.err.println(e.toString());
         }
         return (Reserva) null;
     }
-
+    
     public void insert(Reserva r) {
         try {
             PreparedStatement ps = 
@@ -72,15 +85,9 @@ public class DaoReserva {
     
     public void alterar(Reserva r) {
         try {
-            PreparedStatement ps = 
-                    connection.prepareStatement(
-                            "UPDATE tblReserva SET"
-                                    + "NomeHosp_Res = ?,"
-                                    + "DataEntrada_Res = ?,"
-                                    + "DataSaida_Res = ?,"
-                                    + "ValorHosped_Res = ?"
-                                    + "WHERE Codigo_Res = ?"
-                                    + "AND Codigo_Hot = ?");
+            PreparedStatement ps;
+            ps = connection.prepareStatement(
+                "UPDATE tblReserva SET NomeHosp_Res = ?, DataEntrada_Res = ?, DataSaida_Res = ?, ValorHosped_Res = ? WHERE Codigo_Res = ? AND Codigo_Hot = ?;");
             ps.setString(1, r.getNomeHosp());
             ps.setString(2, r.getDataEntrada().obterData());
             ps.setString(3, r.getDataSaida().obterData());
@@ -96,8 +103,7 @@ public class DaoReserva {
     public void excluir(Reserva r) {
         try {
             PreparedStatement ps = 
-                    connection.prepareStatement("DELETE FROM tblReserva "
-                            +"WHERE Codigo_Res = ? AND Codigo_Hot = ?");
+                    connection.prepareStatement("DELETE FROM tblReserva WHERE Codigo_Res = ? AND Codigo_Hot = ?;");
             ps.setInt   (1, r.getCodigo());
             ps.setInt   (2, r.getHotel().getCodigo());
             ps.execute();
@@ -106,16 +112,4 @@ public class DaoReserva {
         }
     }
 }
-
-
-
-
-
-
-
-
-
-
-
-
 
