@@ -22,6 +22,7 @@ public class Hotel {
     public Hotel(int codigo, String nome) {
         this.codigo = codigo;
         this.nome = nome;
+        reservas = new ArrayList<>();
     }
 
     public void setNome(String nome) {
