@@ -12,9 +12,9 @@ public class Reserva {
     private final int codigo;
     private final String nomeHosp;
     private final Data dataEntrada;
+    private Hotel hotel;
     private Data dataSaida;
     private double valorHosped;
-    private Hotel hotel;
 
     public Reserva(int codigo, String nomeHosp, Data dataEntrada) {
         this.codigo = codigo;
