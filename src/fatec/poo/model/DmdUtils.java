@@ -14,13 +14,13 @@ import java.util.Locale;
  * @author thalesdemond
  */
 public class DmdUtils {
-    private static final Locale brasil = Locale.of("pt", "BR");
-    private static final DecimalFormatSymbols dfs = new DecimalFormatSymbols(brasil);
-    private static final DecimalFormat ds = new DecimalFormat("#,##0.00", dfs);
+    private static final Locale BRASIL = new Locale("pt", "br");
+    private static final DecimalFormatSymbols DFS = new DecimalFormatSymbols(BRASIL);
+    private static final DecimalFormat DF = new DecimalFormat("#,##0.00", DFS);
     
     public static boolean isNumeric(String s) {
         try {
-            ds.parse(s);
+            DF.parse(s);
             return true;
         } catch (ParseException e) {
             return false;
@@ -28,15 +28,15 @@ public class DmdUtils {
     }
     
     public static String format(double n) {
-        return ds.format(n);
+        return DF.format(n);
     }
     
     public static double parseDouble(String s) throws ParseException {
-        return ds.parse(s).doubleValue();
+        return DF.parse(s).doubleValue();
     }
 
     public static int parseInt(String s) throws ParseException {
-        return ds.parse(s).intValue();
+        return DF.parse(s).intValue();
     }
     
     public static Data parseData(String s) throws ParseException {

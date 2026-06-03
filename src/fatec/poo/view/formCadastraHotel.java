@@ -260,7 +260,7 @@ public class formCadastraHotel extends javax.swing.JFrame {
                 return (h);
             }
         } catch (ParseException ex) {
-            System.getLogger(formCadastraHotel.class.getName()).log(System.Logger.Level.ERROR, (String) null, ex);
+            System.err.println(ex.toString());
         }
         return null;
     }
