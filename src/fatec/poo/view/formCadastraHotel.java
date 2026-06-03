@@ -8,6 +8,7 @@ import fatec.poo.control.DaoHotel;
 import fatec.poo.model.DmdUtils;
 import fatec.poo.model.Hotel;
 import java.text.ParseException;
+import oracle.jdbc.driver.OracleDriver;
 
 /**
  *
@@ -16,6 +17,10 @@ import java.text.ParseException;
 public class formCadastraHotel extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(formCadastraHotel.class.getName());
+
+    private enum GuiMode {ALTERACAO, CONSULTA, INCLUSAO};
+
+    private GuiMode modoAtual = GuiMode.ALTERACAO;
 
     DaoHotel daoHotel;
 
@@ -183,18 +188,22 @@ public class formCadastraHotel extends javax.swing.JFrame {
      * @param evt 
      */
     private void btConsultarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btConsultarActionPerformed
-        if(!DmdUtils.isNumeric(tbxCodigo.getText())) {
-            return ;
-        }
-        
-        int codHotel = Integer.parseInt(tbxCodigo.getText());
-        Hotel hotel = daoHotel.consultar(codHotel);
-        if(hotel != null) {
-            hotelToGui(hotel);
-            guiModeSet(GuiMode.ALTERACAO);
-        }else {
-            hotelToGui(new Hotel(codHotel, ""));
-            guiModeSet(GuiMode.INCLUSAO);
+        try {
+            if(!DmdUtils.isNumeric(tbxCodigo.getText())) {
+                return ;
+            }
+
+            int codHotel = DmdUtils.parseInt(tbxCodigo.getText());
+            Hotel hotel = daoHotel.consultar(codHotel);
+            if(hotel != null) {
+                hotelToGui(hotel);
+                guiModeSet(GuiMode.ALTERACAO);
+            }else {
+                hotelToGui(new Hotel(codHotel, ""));
+                guiModeSet(GuiMode.INCLUSAO);
+            }
+        } catch (ParseException e) {
+            System.err.println(e.toString());
         }
     }//GEN-LAST:event_btConsultarActionPerformed
 
@@ -264,10 +273,6 @@ public class formCadastraHotel extends javax.swing.JFrame {
         tbxValorDiaria.setText(DmdUtils.format(h.getValorDiaria()));
         lblTotalFaturamento.setText(DmdUtils.format(h.getTotalFaturamento()));
     }
-
-    private enum GuiMode {ALTERACAO, CONSULTA, INCLUSAO};
-
-    private GuiMode modoAtual = GuiMode.ALTERACAO;
 
     private void guiModeSet(GuiMode mode) {
         if(mode == modoAtual) {
