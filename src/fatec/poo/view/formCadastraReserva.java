@@ -6,6 +6,11 @@ package fatec.poo.view;
 
 import fatec.poo.control.DaoHotel;
 import fatec.poo.control.DaoReserva;
+import fatec.poo.model.Data;
+import fatec.poo.model.DmdUtils;
+import fatec.poo.model.Hotel;
+import fatec.poo.model.Reserva;
+import java.text.ParseException;
 
 /**
  *
@@ -15,8 +20,14 @@ public class formCadastraReserva extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(formCadastraReserva.class.getName());
     
+    private enum GuiMode{CONSULTA_HOTEL, CONSULTA_RESERVA, CHECK_IN, CHECK_OUT};
+    
+    GuiMode guiMode = GuiMode.CONSULTA_HOTEL;
+    
     private final DaoReserva daoReserva;
     private final DaoHotel daoHotel;
+    
+    private Hotel hotel;
 
     /**
      * Creates new form formCadastraReserva
@@ -51,7 +62,7 @@ public class formCadastraReserva extends javax.swing.JFrame {
         tbxDataEntrada = new javax.swing.JTextField();
         jPanel2 = new javax.swing.JPanel();
         lblDataSaida = new javax.swing.JLabel();
-        jTextField1 = new javax.swing.JTextField();
+        tbxDataSaida = new javax.swing.JTextField();
         lbl_QtdDiasHospedados = new javax.swing.JLabel();
         lblQtdDiasHostedados = new javax.swing.JLabel();
         lbl_ValorHospedagem = new javax.swing.JLabel();
@@ -66,6 +77,11 @@ public class formCadastraReserva extends javax.swing.JFrame {
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setTitle("Cadastro de Reserva");
+        addWindowListener(new java.awt.event.WindowAdapter() {
+            public void windowOpened(java.awt.event.WindowEvent evt) {
+                formWindowOpened(evt);
+            }
+        });
 
         jLabel1.setText("Codigo Hotel");
 
@@ -78,8 +94,6 @@ public class formCadastraReserva extends javax.swing.JFrame {
         lblNomeHospede.setText("Nome Hóspede");
 
         lblDataEntrada.setText("Data Entrada (dd/mm/aaaa)");
-
-        tbxDataEntrada.addActionListener(this::tbxDataEntradaActionPerformed);
 
         javax.swing.GroupLayout jPanel1Layout = new javax.swing.GroupLayout(jPanel1);
         jPanel1.setLayout(jPanel1Layout);
@@ -116,8 +130,6 @@ public class formCadastraReserva extends javax.swing.JFrame {
 
         lblDataSaida.setText("Data Saída (dd/mm/aaaa)");
 
-        jTextField1.addActionListener(this::jTextField1ActionPerformed);
-
         lbl_QtdDiasHospedados.setText("Qtd. dias hospedados");
 
         lblQtdDiasHostedados.setBorder(javax.swing.BorderFactory.createBevelBorder(javax.swing.border.BevelBorder.LOWERED));
@@ -140,14 +152,14 @@ public class formCadastraReserva extends javax.swing.JFrame {
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addComponent(lblQtdDiasHostedados, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(lblValorHospedagem, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.DEFAULT_SIZE, 125, Short.MAX_VALUE))
+                    .addComponent(tbxDataSaida, javax.swing.GroupLayout.DEFAULT_SIZE, 125, Short.MAX_VALUE))
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
         jPanel2Layout.setVerticalGroup(
             jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel2Layout.createSequentialGroup()
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
-                    .addComponent(jTextField1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                    .addComponent(tbxDataSaida, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                     .addComponent(lblDataSaida))
                 .addGap(18, 18, 18)
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
@@ -164,12 +176,16 @@ public class formCadastraReserva extends javax.swing.JFrame {
         );
 
         btnSair.setText("Sair");
+        btnSair.addActionListener(this::btnSairActionPerformed);
 
         btnCheckIn.setText("CheckIn");
+        btnCheckIn.addActionListener(this::btnCheckInActionPerformed);
 
         btnCheckOut.setText("CheckOut");
+        btnCheckOut.addActionListener(this::btnCheckOutActionPerformed);
 
         btnConsultaReserva.setText("Consulta Reserva");
+        btnConsultaReserva.addActionListener(this::btnConsultaReservaActionPerformed);
 
         btnCconsultaHotel.setText("Consulta Hotel");
         btnCconsultaHotel.addActionListener(this::btnCconsultaHotelActionPerformed);
@@ -190,7 +206,7 @@ public class formCadastraReserva extends javax.swing.JFrame {
                     .addGroup(layout.createSequentialGroup()
                         .addComponent(lblCodigoReserva)
                         .addGap(18, 18, 18)
-                        .addComponent(tbxCodigoReserva, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(tbxCodigoReserva, javax.swing.GroupLayout.PREFERRED_SIZE, 131, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addGroup(layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
                         .addComponent(jPanel2, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                         .addComponent(jPanel1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
@@ -237,43 +253,195 @@ public class formCadastraReserva extends javax.swing.JFrame {
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
-    private void tbxDataEntradaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tbxDataEntradaActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_tbxDataEntradaActionPerformed
-
-    private void jTextField1ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jTextField1ActionPerformed
-        // TODO add your handling code here:
-    }//GEN-LAST:event_jTextField1ActionPerformed
-
     private void btnCconsultaHotelActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCconsultaHotelActionPerformed
-        // TODO add your handling code here:
+        try {
+            if(!DmdUtils.isNumeric(tbxCodigoHotel.getText())) {
+                return ;
+            }
+            
+            int codHotel = DmdUtils.parseInt(tbxCodigoHotel.getText());
+            hotel = daoHotel.consultar(codHotel);
+            if(hotel != null) {
+                hotelToGui(hotel);
+                reservaToGui(null);
+                guiModeSet(GuiMode.CONSULTA_RESERVA);
+            } else {
+//                hotelToGui(null);
+                reservaToGui(null);
+                guiModeSet(GuiMode.CONSULTA_HOTEL);
+            }
+        } catch (ParseException e) {
+            System.err.println(e.toString());
+        }
     }//GEN-LAST:event_btnCconsultaHotelActionPerformed
 
-    /**
-     * @param args the command line arguments
-     */
-//    public static void main(String args[]) {
-//        /* Set the Nimbus look and feel */
-//        //<editor-fold defaultstate="collapsed" desc=" Look and feel setting code (optional) ">
-//        /* If Nimbus (introduced in Java SE 6) is not available, stay with the default look and feel.
-//         * For details see http://download.oracle.com/javase/tutorial/uiswing/lookandfeel/plaf.html 
-//         */
-//        try {
-//            for (javax.swing.UIManager.LookAndFeelInfo info : javax.swing.UIManager.getInstalledLookAndFeels()) {
-//                if ("Nimbus".equals(info.getName())) {
-//                    javax.swing.UIManager.setLookAndFeel(info.getClassName());
-//                    break;
-//                }
-//            }
-//        } catch (ReflectiveOperationException | javax.swing.UnsupportedLookAndFeelException ex) {
-//            logger.log(java.util.logging.Level.SEVERE, null, ex);
-//        }
-//        //</editor-fold>
-//
-//        /* Create and display the form */
-//        java.awt.EventQueue.invokeLater(() -> new formCadastraReserva().setVisible(true));
-//    }
+    private void btnConsultaReservaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConsultaReservaActionPerformed
+        try {
+            if(!DmdUtils.isNumeric(tbxCodigoReserva.getText()) || 
+                    (hotel == null)) {
+                return;
+            }
 
+            int codReserva = DmdUtils.parseInt(tbxCodigoReserva.getText());
+            if(daoReserva.exist(codReserva)) {
+                Reserva r = daoReserva.consultar(codReserva, hotel);
+                if(r != null) {
+                    reservaToGui(r);
+                    guiModeSet(GuiMode.CHECK_OUT);
+                } else {
+                    guiModeSet(GuiMode.CONSULTA_RESERVA);
+                }
+            } else {
+//                reservaToGui(null);
+                guiModeSet(GuiMode.CHECK_IN);
+            }
+        } catch (ParseException e) {
+            System.err.println(e.toString());
+        }
+    }//GEN-LAST:event_btnConsultaReservaActionPerformed
+
+    private void btnCheckInActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCheckInActionPerformed
+        Reserva r = guiToReserva();
+        if(r != null) {
+            daoReserva.insert(r);
+            guiModeSet(GuiMode.CHECK_OUT);
+        }
+    }//GEN-LAST:event_btnCheckInActionPerformed
+
+    private void btnCheckOutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCheckOutActionPerformed
+        Reserva r = guiToReserva();
+        if(r != null) {
+            daoReserva.alterar(r);
+            reservaToGui(r);
+            guiModeSet(GuiMode.CONSULTA_HOTEL);
+        }
+    }//GEN-LAST:event_btnCheckOutActionPerformed
+
+    private void btnSairActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnSairActionPerformed
+        setVisible(false);
+    }//GEN-LAST:event_btnSairActionPerformed
+
+    private void formWindowOpened(java.awt.event.WindowEvent evt) {//GEN-FIRST:event_formWindowOpened
+        // TODO add your handling code here:
+        guiModeSet(GuiMode.CONSULTA_HOTEL);
+    }//GEN-LAST:event_formWindowOpened
+
+    private void hotelToGui(Hotel h) {
+        if(h != null) {
+            tbxCodigoHotel.setText(String.valueOf(h.getCodigo()));
+            lblNomeHotel.setText(h.getNome());
+        } else {
+            tbxCodigoHotel.setText("");
+            lblNomeHotel.setText("");
+        }
+    }
+    
+    private void reservaToGui(Reserva r) {
+        if(r != null) {
+            tbxCodigoReserva.setText(String.valueOf(r.getCodigo()));
+            tbxNomeHospede.setText(r.getNomeHosp());
+            tbxDataEntrada.setText(r.getDataEntrada().obterData());
+            if(r.getDataSaida() != null) {
+                tbxDataSaida.setText(r.getDataSaida().obterData());
+                lblQtdDiasHostedados.setText(
+                        String.valueOf(
+                                r.getDataSaida().subtrairDatas(r.getDataEntrada())));
+                lblValorHospedagem.setText(String.valueOf(r.getValorHosped()));
+            } else {
+                tbxDataSaida.setText("");
+                lblQtdDiasHostedados.setText("");
+                lblValorHospedagem.setText("");
+            }
+        } else {
+            tbxCodigoReserva.setText("");
+            tbxNomeHospede.setText("");
+            tbxDataEntrada.setText("");
+            tbxDataSaida.setText("");
+            lblQtdDiasHostedados.setText("");
+            lblValorHospedagem.setText("");
+            tbxDataSaida.setText("");
+            lblQtdDiasHostedados.setText("");
+            lblValorHospedagem.setText("");
+        }
+    }
+    
+    private Reserva guiToReserva() {
+        try {
+            if(DmdUtils.isNumeric(tbxCodigoReserva.getText()) && (hotel != null)) {
+                Reserva r = new Reserva(
+                        DmdUtils.parseInt(tbxCodigoReserva.getText()), 
+                        tbxNomeHospede.getText(), 
+                        DmdUtils.parseData(tbxDataEntrada.getText()));
+                r.setHotel(hotel);
+                if(tbxDataSaida.getText().compareTo("") != 0) {
+                    r.encerraReserva(DmdUtils.parseData(tbxDataSaida.getText()));
+                }
+                return r;
+            }
+        } catch (ParseException e) {
+            System.err.println(e.toString());
+        }
+        return (Reserva) null;
+    }
+    
+    private void guiModeSet(GuiMode m) {
+        switch (m) {
+            case CHECK_IN:
+                    tbxCodigoHotel.setEnabled(false);
+                  tbxCodigoReserva.setEnabled(false);
+                    tbxNomeHospede.setEnabled(true);
+                    tbxDataEntrada.setEnabled(true);
+                      tbxDataSaida.setEnabled(false);
+                    
+                 btnCconsultaHotel.setEnabled(false);
+                btnConsultaReserva.setEnabled(false);
+                        btnCheckIn.setEnabled(true);
+                       btnCheckOut.setEnabled(false);
+                           btnSair.setEnabled(true);
+                break;
+            case CHECK_OUT:
+                    tbxCodigoHotel.setEnabled(false);
+                  tbxCodigoReserva.setEnabled(false);
+                    tbxNomeHospede.setEnabled(false);
+                    tbxDataEntrada.setEnabled(false);
+                      tbxDataSaida.setEnabled(true);
+                    
+                 btnCconsultaHotel.setEnabled(false);
+                btnConsultaReserva.setEnabled(false);
+                        btnCheckIn.setEnabled(false);
+                       btnCheckOut.setEnabled(true);
+                           btnSair.setEnabled(true);
+                break;
+            case CONSULTA_HOTEL:
+                    tbxCodigoHotel.setEnabled(true);
+                  tbxCodigoReserva.setEnabled(false);
+                    tbxNomeHospede.setEnabled(false);
+                    tbxDataEntrada.setEnabled(false);
+                      tbxDataSaida.setEnabled(false);
+                    
+                 btnCconsultaHotel.setEnabled(true);
+                btnConsultaReserva.setEnabled(false);
+                        btnCheckIn.setEnabled(false);
+                       btnCheckOut.setEnabled(false);
+                           btnSair.setEnabled(true);
+                break;
+            case CONSULTA_RESERVA:
+                    tbxCodigoHotel.setEnabled(false);
+                  tbxCodigoReserva.setEnabled(true);
+                    tbxNomeHospede.setEnabled(false);
+                    tbxDataEntrada.setEnabled(false);
+                      tbxDataSaida.setEnabled(false);
+                    
+                 btnCconsultaHotel.setEnabled(false);
+                btnConsultaReserva.setEnabled(true);
+                        btnCheckIn.setEnabled(false);
+                       btnCheckOut.setEnabled(false);
+                           btnSair.setEnabled(true);
+                break;
+            default:
+                throw new AssertionError();
+        }
+    }
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnCconsultaHotel;
     private javax.swing.JButton btnCheckIn;
@@ -284,7 +452,6 @@ public class formCadastraReserva extends javax.swing.JFrame {
     private javax.swing.JLabel jLabel2;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
-    private javax.swing.JTextField jTextField1;
     private javax.swing.JLabel lblCodigoReserva;
     private javax.swing.JLabel lblDataEntrada;
     private javax.swing.JLabel lblDataSaida;
@@ -297,6 +464,7 @@ public class formCadastraReserva extends javax.swing.JFrame {
     private javax.swing.JTextField tbxCodigoHotel;
     private javax.swing.JTextField tbxCodigoReserva;
     private javax.swing.JTextField tbxDataEntrada;
+    private javax.swing.JTextField tbxDataSaida;
     private javax.swing.JTextField tbxNomeHospede;
     // End of variables declaration//GEN-END:variables
 }
