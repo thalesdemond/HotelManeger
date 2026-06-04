@@ -11,6 +11,7 @@ import fatec.poo.model.DmdUtils;
 import fatec.poo.model.Hotel;
 import fatec.poo.model.Reserva;
 import java.text.ParseException;
+import javax.swing.JOptionPane;
 
 /**
  *
@@ -20,14 +21,17 @@ public class formCadastraReserva extends javax.swing.JFrame {
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(formCadastraReserva.class.getName());
     
-    private enum GuiMode{CONSULTA_HOTEL, CONSULTA_RESERVA, CHECK_IN, CHECK_OUT};
+    private enum GuiMode {
+        CONSULTA_HOTEL, CONSULTA_RESERVA, CHECK_IN, CHECK_OUT, CHECKED_OUT
+    };
     
-    GuiMode guiMode = GuiMode.CONSULTA_HOTEL;
+    private GuiMode guiMode = GuiMode.CONSULTA_HOTEL;
     
     private final DaoReserva daoReserva;
     private final DaoHotel daoHotel;
     
     private Hotel hotel;
+    private Reserva reserva;
 
     /**
      * Creates new form formCadastraReserva
@@ -266,7 +270,7 @@ public class formCadastraReserva extends javax.swing.JFrame {
                 reservaToGui(null);
                 guiModeSet(GuiMode.CONSULTA_RESERVA);
             } else {
-//                hotelToGui(null);
+                JOptionPane.showMessageDialog(this, "Hotel não cadastrado.");
                 reservaToGui(null);
                 guiModeSet(GuiMode.CONSULTA_HOTEL);
             }
@@ -277,43 +281,46 @@ public class formCadastraReserva extends javax.swing.JFrame {
 
     private void btnConsultaReservaActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnConsultaReservaActionPerformed
         try {
-            if(!DmdUtils.isNumeric(tbxCodigoReserva.getText()) || 
-                    (hotel == null)) {
+            if(!DmdUtils.isNumeric(tbxCodigoReserva.getText())) {
                 return;
             }
-
             int codReserva = DmdUtils.parseInt(tbxCodigoReserva.getText());
-            if(daoReserva.exist(codReserva)) {
-                Reserva r = daoReserva.consultar(codReserva, hotel);
-                if(r != null) {
-                    reservaToGui(r);
+
+            reserva = daoReserva.consultar(codReserva);
+            if(reserva != null) {
+                reserva.setHotel(daoHotel.consultar(reserva.getHotel().getCodigo()));
+                reservaToGui(reserva);
+                if(reserva.getDataSaida() == null) {
                     guiModeSet(GuiMode.CHECK_OUT);
                 } else {
-                    guiModeSet(GuiMode.CONSULTA_RESERVA);
+                    guiModeSet(GuiMode.CHECKED_OUT);
                 }
             } else {
-//                reservaToGui(null);
                 guiModeSet(GuiMode.CHECK_IN);
             }
+
         } catch (ParseException e) {
             System.err.println(e.toString());
         }
     }//GEN-LAST:event_btnConsultaReservaActionPerformed
 
     private void btnCheckInActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCheckInActionPerformed
-        Reserva r = guiToReserva();
-        if(r != null) {
-            daoReserva.insert(r);
-            guiModeSet(GuiMode.CHECK_OUT);
+        Reserva reserva = guiToReserva();
+        if(reserva != null) {
+            reserva.setHotel(hotel);
+            daoReserva.insert(reserva);
+            guiModeSet(GuiMode.CONSULTA_HOTEL);
         }
     }//GEN-LAST:event_btnCheckInActionPerformed
 
     private void btnCheckOutActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnCheckOutActionPerformed
         Reserva r = guiToReserva();
-        if(r != null) {
-            daoReserva.alterar(r);
-            reservaToGui(r);
-            guiModeSet(GuiMode.CONSULTA_HOTEL);
+        if(r != null && r.getDataSaida() != null && reserva != null) {
+            reserva.encerraReserva(r.getDataSaida());
+            daoReserva.alterar(reserva);
+            daoHotel.alterar(reserva.getHotel());
+            reservaToGui(reserva);
+            guiModeSet(GuiMode.CHECKED_OUT);
         }
     }//GEN-LAST:event_btnCheckOutActionPerformed
 
@@ -343,9 +350,7 @@ public class formCadastraReserva extends javax.swing.JFrame {
             tbxDataEntrada.setText(r.getDataEntrada().obterData());
             if(r.getDataSaida() != null) {
                 tbxDataSaida.setText(r.getDataSaida().obterData());
-                lblQtdDiasHostedados.setText(
-                        String.valueOf(
-                                r.getDataSaida().subtrairDatas(r.getDataEntrada())));
+                lblQtdDiasHostedados.setText(String.valueOf(r.calcDiasHosped()));
                 lblValorHospedagem.setText(String.valueOf(r.getValorHosped()));
             } else {
                 tbxDataSaida.setText("");
@@ -367,15 +372,13 @@ public class formCadastraReserva extends javax.swing.JFrame {
     
     private Reserva guiToReserva() {
         try {
-            if(DmdUtils.isNumeric(tbxCodigoReserva.getText()) && (hotel != null)) {
+            if(DmdUtils.isNumeric(tbxCodigoReserva.getText())) {
                 Reserva r = new Reserva(
                         DmdUtils.parseInt(tbxCodigoReserva.getText()), 
                         tbxNomeHospede.getText(), 
-                        DmdUtils.parseData(tbxDataEntrada.getText()));
-                r.setHotel(hotel);
-                if(tbxDataSaida.getText().compareTo("") != 0) {
-                    r.encerraReserva(DmdUtils.parseData(tbxDataSaida.getText()));
-                }
+                        DmdUtils.parseData(tbxDataEntrada.getText()), 
+                        DmdUtils.parseData(tbxDataSaida.getText()), 
+                        DmdUtils.parseDoubleDefault(tbxNomeHospede.getText(), 0.0));
                 return r;
             }
         } catch (ParseException e) {
@@ -410,6 +413,19 @@ public class formCadastraReserva extends javax.swing.JFrame {
                 btnConsultaReserva.setEnabled(false);
                         btnCheckIn.setEnabled(false);
                        btnCheckOut.setEnabled(true);
+                           btnSair.setEnabled(true);
+                break;
+            case CHECKED_OUT:
+                    tbxCodigoHotel.setEnabled(false);
+                  tbxCodigoReserva.setEnabled(false);
+                    tbxNomeHospede.setEnabled(false);
+                    tbxDataEntrada.setEnabled(false);
+                      tbxDataSaida.setEnabled(false);
+                    
+                 btnCconsultaHotel.setEnabled(false);
+                btnConsultaReserva.setEnabled(false);
+                        btnCheckIn.setEnabled(false);
+                       btnCheckOut.setEnabled(false);
                            btnSair.setEnabled(true);
                 break;
             case CONSULTA_HOTEL:
