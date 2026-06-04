@@ -46,14 +46,12 @@ public class DaoReserva {
             if(rs.next() == true) {
                 Reserva r = new Reserva(
                         codReserva, 
-                        rs.getString("NomeHosp_Res"),
-                        DmdUtils.parseData(rs.getString("DataEntrada_Res")));
-                r.setHotel(hotel);
-
-                String dataSaida = rs.getString("DataSaida_Res");
-                if(dataSaida.compareTo("") != 0) {
-                    r.encerraReserva(DmdUtils.parseData(dataSaida));
-                }
+                        rs.getString("NomeHosp_Res"), 
+                        DmdUtils.parseData(rs.getString("DataEntrada_Res")), 
+                        hotel, 
+                        DmdUtils.parseData(rs.getString("DataSaida_Res")), 
+                        rs.getDouble("ValorHosped_Res"));
+                
                 return (r);
             }
         } catch (ParseException | SQLException e) {
