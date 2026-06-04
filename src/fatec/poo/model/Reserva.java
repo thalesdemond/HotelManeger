@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/Classes/Class.java to edit this template
- */
 package fatec.poo.model;
 
 /**
@@ -22,11 +18,10 @@ public class Reserva {
         this.dataEntrada = dataEntrada;
     }
 
-    public Reserva(int codigo, String nomeHosp, Data dataEntrada, Hotel hotel, Data dataSaida, double valorHosped) {
+    public Reserva(int codigo, String nomeHosp, Data dataEntrada, Data dataSaida, double valorHosped) {
         this.codigo = codigo;
         this.nomeHosp = nomeHosp;
         this.dataEntrada = dataEntrada;
-        this.hotel = hotel;
         this.dataSaida = dataSaida;
         this.valorHosped = valorHosped;
     }
@@ -60,11 +55,18 @@ public class Reserva {
         return (hotel);
     }
     
-    public double encerraReserva(Data saida) {
+    public double encerraReserva(Data saida)  {
         dataSaida = saida;
-        valorHosped = hotel.getValorDiaria() 
-                * dataSaida.subtrairDatas(dataEntrada);
+        valorHosped = hotel.getValorDiaria() * calcDiasHosped();
         hotel.addValorHospedagem(valorHosped);
         return (valorHosped);
     }
+    
+    public int calcDiasHosped() {
+        if(dataSaida != null) {
+            return dataSaida.subtrairDatas(dataEntrada);
+        }
+        return (0);
+    }
+    
 }
