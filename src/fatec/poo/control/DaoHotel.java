@@ -24,11 +24,19 @@ public class DaoHotel {
                     connection.prepareStatement("Select * from tblHotel where Codigo_Hot = " + String.valueOf(codHotel) + ";");
             ResultSet rs = ps.executeQuery();
             if(rs.next() == true) {
-                Hotel h = new Hotel(codHotel, rs.getString("Nome_Hot"));
-                h.setEndereco(rs.getString("Endereco_Hot"));
-                h.setTelefone(rs.getString("Telefone_Hot"));
-                h.setValorDiaria(rs.getDouble("ValorDiaria_Hot"));
-                h.addValorHospedagem(rs.getDouble("TotalFaturamento_Hot"));
+//                Hotel h = new Hotel(codHotel, rs.getString("Nome_Hot"));
+//                       h.setEndereco(rs.getString("Endereco_Hot"));
+//                       h.setTelefone(rs.getString("Telefone_Hot"));
+//                    h.setValorDiaria(rs.getDouble("ValorDiaria_Hot"));
+//                h.addValorHospedagem(rs.getDouble("TotalFaturamento_Hot"));
+                
+                Hotel h = new Hotel(
+                    codHotel,
+                    rs.getString("Nome_Hot"),
+                    rs.getString("Endereco_Hot"),
+                    rs.getString("Telefone_Hot"),
+                    rs.getDouble("ValorDiaria_Hot"),
+                    rs.getDouble("TotalFaturamento_Hot"));
                 
                 return (h);
             }
@@ -42,7 +50,7 @@ public class DaoHotel {
         try {
             PreparedStatement ps = 
                     connection.prepareStatement("INSERT INTO tblHotel VALUE (?,?,?,?,?,?)");
-            ps.setInt(1, h.getCodigo());
+               ps.setInt(1, h.getCodigo());
             ps.setString(2, h.getNome());
             ps.setString(3, h.getEndereco());
             ps.setString(4, h.getTelefone());
