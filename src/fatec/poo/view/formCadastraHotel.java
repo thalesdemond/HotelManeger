@@ -8,7 +8,6 @@ import fatec.poo.control.DaoHotel;
 import fatec.poo.model.DmdUtils;
 import fatec.poo.model.Hotel;
 import java.text.ParseException;
-import oracle.jdbc.driver.OracleDriver;
 
 /**
  *
@@ -248,15 +247,24 @@ public class formCadastraHotel extends javax.swing.JFrame {
     private Hotel guiToHotel() {
         try {
             if (DmdUtils.isNumeric(tbxCodigo.getText())) {
-                Hotel h = new Hotel(DmdUtils.parseInt(tbxCodigo.getText()), tbxNome.getText());
-                h.setEndereco(tbxEndereco.getText());
-                h.setTelefone(tbxTelefone.getText());
+                double valorDiaria = 0.0;
+                double valorFaturamento = 0.0;
+                
                 if (DmdUtils.isNumeric(tbxValorDiaria.getText())) {
-                    h.setValorDiaria(DmdUtils.parseDouble(tbxValorDiaria.getText()));
+                    valorDiaria = DmdUtils.parseDouble(tbxValorDiaria.getText());
                 }
                 if (DmdUtils.isNumeric(lblTotalFaturamento.getText())) {
-                    h.addValorHospedagem(DmdUtils.parseDouble(lblTotalFaturamento.getText()));
+                    valorFaturamento = DmdUtils.parseDouble(lblTotalFaturamento.getText());
                 }
+
+                Hotel h = new Hotel(
+                        DmdUtils.parseInt(tbxCodigo.getText()), 
+                        tbxNome.getText(), 
+                        tbxEndereco.getText(), 
+                        tbxTelefone.getText(),
+                        valorDiaria, 
+                        valorFaturamento);
+                
                 return (h);
             }
         } catch (ParseException ex) {
