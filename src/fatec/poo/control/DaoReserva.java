@@ -34,24 +34,21 @@ public class DaoReserva {
         return false;
     }
     
-    public Reserva consultar(int codReserva, Hotel hotel) {
+    public Reserva consultar(int codReserva) {
         try {
-            assert(hotel != null);
             PreparedStatement ps;
             ps = connection.prepareStatement(
-                    "SELECT * FROM tblReserva WHERE Codigo_Res = ? AND Codigo_Hot = ?;");
+                    "SELECT * FROM tblReserva WHERE Codigo_Res = ?;");
             ps.setInt(1, codReserva);
-            ps.setInt(2, hotel.getCodigo());
             ResultSet rs = ps.executeQuery();
             if(rs.next() == true) {
                 Reserva r = new Reserva(
                         codReserva, 
                         rs.getString("NomeHosp_Res"), 
                         DmdUtils.parseData(rs.getString("DataEntrada_Res")), 
-                        hotel, 
                         DmdUtils.parseData(rs.getString("DataSaida_Res")), 
                         rs.getDouble("ValorHosped_Res"));
-                
+                r.setHotel(new Hotel(rs.getInt("Codigo_Hot"), ""));
                 return (r);
             }
         } catch (ParseException | SQLException e) {
