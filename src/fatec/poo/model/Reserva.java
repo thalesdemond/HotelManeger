@@ -22,6 +22,15 @@ public class Reserva {
         this.dataEntrada = dataEntrada;
     }
 
+    public Reserva(int codigo, String nomeHosp, Data dataEntrada, Hotel hotel, Data dataSaida, double valorHosped) {
+        this.codigo = codigo;
+        this.nomeHosp = nomeHosp;
+        this.dataEntrada = dataEntrada;
+        this.hotel = hotel;
+        this.dataSaida = dataSaida;
+        this.valorHosped = valorHosped;
+    }
+    
     public int getCodigo() {
         return codigo;
     }

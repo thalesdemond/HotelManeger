@@ -25,6 +25,16 @@ public class Hotel {
         reservas = new ArrayList<>();
     }
 
+    public Hotel(int codigo, String nome, String endereco, String telefone, double valorDiaria, double totalFaturamento) {
+        this.codigo = codigo;
+        this.nome = nome;
+        this.endereco = endereco;
+        this.telefone = telefone;
+        this.valorDiaria = valorDiaria;
+        this.totalFaturamento = totalFaturamento;
+        reservas = new ArrayList<>();
+    }
+
     public void setNome(String nome) {
         this.nome = nome;
     }
