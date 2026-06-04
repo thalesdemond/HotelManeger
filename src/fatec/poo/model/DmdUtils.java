@@ -27,16 +27,36 @@ public class DmdUtils {
         }
     }
     
-    public static String format(double n) {
+    public static String format(int n) {
         return DF.format(n);
     }
     
+    public static String format(double n) {
+        return DF.format(n);
+    }
+
     public static double parseDouble(String s) throws ParseException {
         return DF.parse(s).doubleValue();
     }
 
+    public static double parseDoubleDefault(String s, Double d){
+        try {
+            return DF.parse(s).doubleValue();
+        } catch (ParseException e) {
+            return (d);
+        }
+    }
+
     public static int parseInt(String s) throws ParseException {
         return DF.parse(s).intValue();
+    }
+
+    public static int parseIntDefault(String s, int d){
+        try {
+            return DF.parse(s).intValue();
+        } catch (ParseException e) {
+            return (d);
+        }
     }
     
     public static Data parseData(String s) throws ParseException {
@@ -50,5 +70,4 @@ public class DmdUtils {
         }
         return (Data) null;
     }
-    
 }
