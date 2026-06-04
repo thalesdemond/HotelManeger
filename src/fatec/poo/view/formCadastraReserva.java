@@ -1,7 +1,3 @@
-/*
- * Click nbfs://nbhost/SystemFileSystem/Templates/Licenses/license-default.txt to change this license
- * Click nbfs://nbhost/SystemFileSystem/Templates/GUIForms/JFrame.java to edit this template
- */
 package fatec.poo.view;
 
 import fatec.poo.control.DaoHotel;
@@ -293,7 +289,7 @@ public class formCadastraReserva extends javax.swing.JFrame {
                 if(reserva.getDataSaida() == null) {
                     guiModeSet(GuiMode.CHECK_OUT);
                 } else {
-                    guiModeSet(GuiMode.CHECKED_OUT);
+                    guiModeSet(GuiMode.CONSULTA_HOTEL);
                 }
             } else {
                 guiModeSet(GuiMode.CHECK_IN);
@@ -320,7 +316,7 @@ public class formCadastraReserva extends javax.swing.JFrame {
             daoReserva.alterar(reserva);
             daoHotel.alterar(reserva.getHotel());
             reservaToGui(reserva);
-            guiModeSet(GuiMode.CHECKED_OUT);
+            guiModeSet(GuiMode.CONSULTA_HOTEL);
         }
     }//GEN-LAST:event_btnCheckOutActionPerformed
 
