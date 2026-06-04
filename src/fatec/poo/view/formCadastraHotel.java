@@ -8,23 +8,27 @@ import fatec.poo.control.DaoHotel;
 import fatec.poo.model.DmdUtils;
 import fatec.poo.model.Hotel;
 import java.text.ParseException;
+import javax.swing.JOptionPane;
 
 /**
  *
  * @author thalesdemond
  */
 public class formCadastraHotel extends javax.swing.JFrame {
-    
+
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(formCadastraHotel.class.getName());
 
-    private enum GuiMode {ALTERACAO, CONSULTA, INCLUSAO};
+    private enum GuiMode {
+        ALTERACAO, CONSULTA, INCLUSAO
+    };
 
-    private GuiMode modoAtual = GuiMode.ALTERACAO;
+    private GuiMode guiMode = GuiMode.ALTERACAO;
 
     DaoHotel daoHotel;
 
     /**
      * Creates new form formCadastraHotel
+     *
      * @param dh
      */
     public formCadastraHotel(DaoHotel dh) {
@@ -183,21 +187,21 @@ public class formCadastraHotel extends javax.swing.JFrame {
     }//GEN-LAST:event_formWindowClosed
 
     /**
-     * 
-     * @param evt 
+     *
+     * @param evt
      */
     private void btConsultarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btConsultarActionPerformed
         try {
-            if(!DmdUtils.isNumeric(tbxCodigo.getText())) {
-                return ;
+            if (!DmdUtils.isNumeric(tbxCodigo.getText())) {
+                return;
             }
 
             int codHotel = DmdUtils.parseInt(tbxCodigo.getText());
             Hotel hotel = daoHotel.consultar(codHotel);
-            if(hotel != null) {
+            if (hotel != null) {
                 hotelToGui(hotel);
                 guiModeSet(GuiMode.ALTERACAO);
-            }else {
+            } else {
                 hotelToGui(new Hotel(codHotel, ""));
                 guiModeSet(GuiMode.INCLUSAO);
             }
@@ -207,49 +211,47 @@ public class formCadastraHotel extends javax.swing.JFrame {
     }//GEN-LAST:event_btConsultarActionPerformed
 
     /**
-     * 
-     * @param evt 
+     *
+     * @param evt
      */
     private void btIncluirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btIncluirActionPerformed
         Hotel h = guiToHotel();
-        if(h != null) {
+        if (h != null) {
             daoHotel.inserir(h);
             guiModeSet(GuiMode.ALTERACAO);
         } else {
-            
+
         }
     }//GEN-LAST:event_btIncluirActionPerformed
 
     private void btAlterarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btAlterarActionPerformed
         Hotel h = guiToHotel();
-        if(h != null) {
+        if (h != null && JOptionPane.showConfirmDialog(this, "Deseja Salvar as alterações no hotel " + h.getNome() + "?") == 0) {
             daoHotel.alterar(h);
         } else {
-            
+
         }
     }//GEN-LAST:event_btAlterarActionPerformed
 
     private void btExcluirActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btExcluirActionPerformed
         Hotel h = guiToHotel();
-        if(h != null) {
+        if (h != null && JOptionPane.showConfirmDialog(this, "Deseja Deletar o hotel " + h.getNome() + "?") == 0) {
             daoHotel.excluir(h);
             hotelToGui(new Hotel(h.getCodigo(), ""));
             guiModeSet(GuiMode.INCLUSAO);
-        } else {
-            
         }
     }//GEN-LAST:event_btExcluirActionPerformed
 
     private void btSairActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btSairActionPerformed
         setVisible(false);
     }//GEN-LAST:event_btSairActionPerformed
-    
+
     private Hotel guiToHotel() {
         try {
             if (DmdUtils.isNumeric(tbxCodigo.getText())) {
                 double valorDiaria = 0.0;
                 double valorFaturamento = 0.0;
-                
+
                 if (DmdUtils.isNumeric(tbxValorDiaria.getText())) {
                     valorDiaria = DmdUtils.parseDouble(tbxValorDiaria.getText());
                 }
@@ -258,13 +260,13 @@ public class formCadastraHotel extends javax.swing.JFrame {
                 }
 
                 Hotel h = new Hotel(
-                        DmdUtils.parseInt(tbxCodigo.getText()), 
-                        tbxNome.getText(), 
-                        tbxEndereco.getText(), 
+                        DmdUtils.parseInt(tbxCodigo.getText()),
+                        tbxNome.getText(),
+                        tbxEndereco.getText(),
                         tbxTelefone.getText(),
-                        valorDiaria, 
+                        valorDiaria,
                         valorFaturamento);
-                
+
                 return (h);
             }
         } catch (ParseException ex) {
@@ -272,7 +274,7 @@ public class formCadastraHotel extends javax.swing.JFrame {
         }
         return null;
     }
-    
+
     private void hotelToGui(Hotel h) {
         tbxCodigo.setText(String.valueOf(h.getCodigo()));
         tbxNome.setText(h.getNome());
@@ -283,52 +285,52 @@ public class formCadastraHotel extends javax.swing.JFrame {
     }
 
     private void guiModeSet(GuiMode mode) {
-        if(mode == modoAtual) {
+        if (mode == guiMode) {
             return;
         }
-        modoAtual = mode;
+        guiMode = mode;
         switch (mode) {
             case CONSULTA:
-                     tbxCodigo.setEnabled(true);
-                       tbxNome.setEnabled(false);
-                   tbxEndereco.setEnabled(false);
-                   tbxTelefone.setEnabled(false);
+                tbxCodigo.setEnabled(true);
+                tbxNome.setEnabled(false);
+                tbxEndereco.setEnabled(false);
+                tbxTelefone.setEnabled(false);
                 tbxValorDiaria.setEnabled(false);
-                   btConsultar.setEnabled(true);
-                        btSair.setEnabled(true);
-                     btAlterar.setEnabled(false);
-                     btIncluir.setEnabled(false);
-                     btExcluir.setEnabled(false);
+                btConsultar.setEnabled(true);
+                btSair.setEnabled(true);
+                btAlterar.setEnabled(false);
+                btIncluir.setEnabled(false);
+                btExcluir.setEnabled(false);
                 break;
             case ALTERACAO:
-                     tbxCodigo.setEnabled(true);
-                       tbxNome.setEnabled(true);
-                   tbxEndereco.setEnabled(true);
-                   tbxTelefone.setEnabled(true);
+                tbxCodigo.setEnabled(true);
+                tbxNome.setEnabled(true);
+                tbxEndereco.setEnabled(true);
+                tbxTelefone.setEnabled(true);
                 tbxValorDiaria.setEnabled(true);
-                   btConsultar.setEnabled(true);
-                        btSair.setEnabled(true);
-                     btAlterar.setEnabled(true);
-                     btIncluir.setEnabled(false);
-                     btExcluir.setEnabled(true);
+                btConsultar.setEnabled(true);
+                btSair.setEnabled(true);
+                btAlterar.setEnabled(true);
+                btIncluir.setEnabled(false);
+                btExcluir.setEnabled(true);
                 break;
             case INCLUSAO:
-                     tbxCodigo.setEnabled(true);
-                       tbxNome.setEnabled(true);
-                   tbxEndereco.setEnabled(true);
-                   tbxTelefone.setEnabled(true);
+                tbxCodigo.setEnabled(true);
+                tbxNome.setEnabled(true);
+                tbxEndereco.setEnabled(true);
+                tbxTelefone.setEnabled(true);
                 tbxValorDiaria.setEnabled(true);
-                   btConsultar.setEnabled(true);
-                        btSair.setEnabled(true);
-                     btAlterar.setEnabled(false);
-                     btIncluir.setEnabled(true);
-                     btExcluir.setEnabled(false);
+                btConsultar.setEnabled(true);
+                btSair.setEnabled(true);
+                btAlterar.setEnabled(false);
+                btIncluir.setEnabled(true);
+                btExcluir.setEnabled(false);
                 break;
             default:
                 throw new AssertionError();
         }
     }
-        
+
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btAlterar;
