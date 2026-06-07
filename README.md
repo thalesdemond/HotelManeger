@@ -13,4 +13,4 @@
 |Data    | Data()              | - Tem como parâmetro de entrada o dia, mes e o ano |
 |Data    | obterData()         | - Retorna a data no formato dd/mm/aaaa |
 |Data    | subtrairDatas()     | - Tem como parâmetro de entrada o endereço de um objeto do tipo data. Calcula e devolve a diferença, em dias entre as datas |
-|Data    | calcDiasCorridos()  | - Calcula e devolve os dias corridos de uma data a patir do ano de 1900 utilizando os seguintes criterios: ((ano-1)-1900)*365.25)+Sum(MesesAnteriores)+dia |
+|Data    | calcDiasCorridos()  | - Calcula e devolve os dias corridos de uma data a patir do ano de 1900 utilizando os seguintes criterios: ((ano-1)-1900)*365.25)+Sum(MesesAnteriores)+dia. |
